@@ -506,6 +506,12 @@ class _ResultScreenState extends State<ResultScreen> {
         title = context.tr('multi_title');
         body = context.tr('multi_body');
         break;
+
+      case ScanStatus.otherFish:
+        icon = Icons.help_outline_rounded;
+        title = context.tr('other_title');
+        body = context.tr('other_body');
+        break;
       case ScanStatus.wrongSpecies:
         icon = Icons.swap_horiz_rounded;
         title = context.tr(

@@ -3,10 +3,17 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:image/image.dart' as img;
 
-// --- 1. Define the Status Enum ---
-enum ScanStatus { ok, notFish, multipleFish, lowConfidence, wrongSpecies }
+// --- 1. Status enum (otherFish is new) ---
+enum ScanStatus {
+  ok,
+  notFish,
+  multipleFish,
+  otherFish,
+  lowConfidence,
+  wrongSpecies,
+}
 
-// --- 2. Define the Result Class ---
+// --- 2. Result class ---
 class ClassificationResult {
   final ScanStatus status;
   final String topLabel;
@@ -43,12 +50,13 @@ class ClassificationResult {
   );
 
   /// Compares the species the user picked with the model's own guess.
-  ///  - Not_Fish / Multiple_Fish keep their own message.
-  ///  - The model is confident it is a different species: wrongSpecies
-  ///    (no freshness result is shown).
-  ///  - Otherwise the user's pick is used, like before.
+  ///  - Not_Fish / Multiple_Fish / Other_Fish keep their own message.
+  ///  - The model is confident it is a different species: wrongSpecies.
+  ///  - Otherwise the user's pick is used.
   ClassificationResult checkPickedSpecies(String picked) {
-    if (status == ScanStatus.notFish || status == ScanStatus.multipleFish) {
+    if (status == ScanStatus.notFish ||
+        status == ScanStatus.multipleFish ||
+        status == ScanStatus.otherFish) {
       return this;
     }
 
@@ -72,17 +80,17 @@ class ClassificationResult {
 }
 
 class ClassifierService {
-  static const String _modelAsset = 'assets/models/isdaai_14classes.onnx';
+  static const String _modelAsset = 'assets/models/isdaai_15classes.onnx';
   static const String _labelsAsset = 'assets/models/labels.txt';
   static const int _inputSize = 224;
 
+  /// If Not_Fish + Multiple_Fish + Other_Fish together reach this, the scan
+  /// is rejected.
   static const double _rejectThreshold = 0.5;
   static const double _minFreshnessConfidence = 0.6;
 
   /// How sure the model must be that the fish is a DIFFERENT species than the
   /// one the user picked before we say "This is not <species>".
-  /// Raise it (0.8) if it rejects correct picks too often,
-  /// lower it (0.6) if wrong picks slip through.
   static const double wrongSpeciesThreshold = 0.7;
 
   OrtSession? _session;
@@ -92,13 +100,9 @@ class ClassifierService {
 
   Future<void> loadModel() async {
     try {
-      // 1. Initialize ONNX Runtime
       final ort = OnnxRuntime();
-
-      // 2. Load the model from assets
       _session = await ort.createSessionFromAsset(_modelAsset);
 
-      // 3. Load labels
       final raw = await rootBundle.loadString(_labelsAsset);
       _labels = raw
           .split('\n')
@@ -117,7 +121,7 @@ class ClassifierService {
   bool get isModelLoaded => _isModelLoaded;
   String? get loadError => _loadError;
 
-  // --- For Still Photos (Camera) ---
+  // --- For still photos (camera / gallery) ---
   Future<ClassificationResult?> classifyImage(img.Image image) async {
     if (!_isModelLoaded || _session == null) return null;
 
@@ -125,17 +129,15 @@ class ClassifierService {
     Map<String, OrtValue>? outputs;
 
     try {
-      // 1. Resize image to 224x224
       final img.Image resized = img.copyResize(
         image,
         width: _inputSize,
         height: _inputSize,
+        interpolation: img.Interpolation.linear,
       );
 
-      // 2. Convert image to Float32List (raw 0-255 values)
       final inputData = _imageToFloat32List(resized);
 
-      // 3. Create ONNX tensor (shape: [1, 224, 224, 3])
       inputTensor = await OrtValue.fromList(inputData.toList(), [
         1,
         _inputSize,
@@ -143,10 +145,8 @@ class ClassifierService {
         3,
       ]);
 
-      // 4. Run inference
       outputs = await _session!.run({'input': inputTensor});
 
-      // 5. Get output probabilities (output may be nested like [[...14 values...]])
       final outputList = await outputs.values.first.asList();
       final probs = _flattenToDoubles(outputList);
 
@@ -162,7 +162,6 @@ class ClassifierService {
       print("Error during ONNX inference: $e\n$st");
       return null;
     } finally {
-      // Clean up native memory
       try {
         await inputTensor?.dispose();
         if (outputs != null) {
@@ -211,6 +210,7 @@ class ClassifierService {
   ClassificationResult _interpret(List<double> probs) {
     double notFish = 0;
     double multiple = 0;
+    double other = 0;
     double pFresh = 0;
     double pStale = 0;
     int topIndex = 0;
@@ -229,6 +229,10 @@ class ClassifierService {
         multiple = p;
         continue;
       }
+      if (name == 'Other_Fish') {
+        other = p;
+        continue;
+      }
 
       final cut = name.lastIndexOf('_');
       final sp = cut == -1 ? name : name.substring(0, cut);
@@ -244,13 +248,16 @@ class ClassifierService {
     final topLabel = _labels[topIndex];
 
     // 1) Reject classes first
-    if (notFish + multiple >= _rejectThreshold) {
-      return ClassificationResult(
-        status: multiple > notFish
-            ? ScanStatus.multipleFish
-            : ScanStatus.notFish,
-        topLabel: topLabel,
-      );
+    if (notFish + multiple + other >= _rejectThreshold) {
+      final ScanStatus s;
+      if (other >= notFish && other >= multiple) {
+        s = ScanStatus.otherFish;
+      } else if (multiple > notFish) {
+        s = ScanStatus.multipleFish;
+      } else {
+        s = ScanStatus.notFish;
+      }
+      return ClassificationResult(status: s, topLabel: topLabel);
     }
 
     // 2) Best species (the camera screen compares this with the user's pick)

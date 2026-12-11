@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../data/fish_species_data.dart';
 import '../../services/language/app_language.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/coach_tour.dart';
 import '../../widgets/glass_card.dart';
+import '../../widgets/liquid_glass.dart';
 import '../../widgets/underwater_background.dart';
 import '../history/history_screen.dart';
 import '../info/fish_info_screen.dart';
@@ -20,10 +23,17 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with SingleTickerProviderStateMixin {
   final PageController _guideController = PageController();
   Timer? _autoSlide;
   int _guidePage = 0;
+
+  /// Drives the scan button rings and the LIVE badge glow.
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2400),
+  );
 
   // Targets for the first-time tour.
   final GlobalKey _slidesKey = GlobalKey();
@@ -68,10 +78,22 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Respect the system "remove animations" setting.
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pulse.stop();
+    } else if (!_pulse.isAnimating) {
+      _pulse.repeat();
+    }
+  }
+
+  @override
   void dispose() {
     CoachTour.dismiss(owner: this);
     _autoSlide?.cancel();
     _guideController.dispose();
+    _pulse.dispose();
     super.dispose();
   }
 
@@ -81,20 +103,21 @@ class _HomeScreenState extends State<HomeScreen> {
       context,
       owner: this,
       id: 'home',
+      // Same order as the screen: scan, tips, then the other actions.
       steps: [
         const CoachStep(
           titleKey: 'tour_home_welcome_t',
           bodyKey: 'tour_home_welcome_b',
         ),
         CoachStep(
-          target: _slidesKey,
-          titleKey: 'tour_home_slides_t',
-          bodyKey: 'tour_home_slides_b',
-        ),
-        CoachStep(
           target: _scanKey,
           titleKey: 'tour_home_scan_t',
           bodyKey: 'tour_home_scan_b',
+        ),
+        CoachStep(
+          target: _slidesKey,
+          titleKey: 'tour_home_slides_t',
+          bodyKey: 'tour_home_slides_b',
         ),
         CoachStep(
           target: _liveKey,
@@ -154,38 +177,17 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Brand row
-              Row(
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(12),
-                    child: Image.asset(
-                      'assets/logo/logo_isdaai.png',
-                      width: 44,
-                      height: 44,
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Text(
-                    'IsdaAI',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
+              _header(context),
 
-              const SizedBox(height: 24),
+              const SizedBox(height: 22),
               Text(
                 context.tr('home_title'),
                 style: const TextStyle(
                   color: Colors.white,
-                  fontSize: 32,
+                  fontSize: 34,
                   fontWeight: FontWeight.w800,
-                  height: 1.1,
+                  height: 1.08,
+                  letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 8),
@@ -194,7 +196,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.88),
                   fontSize: 14,
-                  height: 1.3,
+                  height: 1.35,
+                ),
+              ),
+
+              const SizedBox(height: 22),
+
+              // The main action. This is the one loud thing on the screen.
+              KeyedSubtree(
+                key: _scanKey,
+                child: _ScanHero(
+                  pulse: _pulse,
+                  label: context.tr('act_scan'),
+                  hint: context.tr('act_scan_hint'),
+                  onTap: () => widget.onNavigate(1),
                 ),
               ),
 
@@ -232,6 +247,12 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
 
               const SizedBox(height: 26),
+
+              // Supported species: the app's own subject, shown with the
+              // photos already in assets/fish_images.
+              _speciesSection(context),
+
+              const SizedBox(height: 26),
               Text(
                 context.tr('quick_actions'),
                 style: const TextStyle(
@@ -242,60 +263,56 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 12),
 
-              // Main action: full-width orange card
+              // Two feature tiles
+              SizedBox(
+                height: 158,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: KeyedSubtree(
+                        key: _liveKey,
+                        child: _FeatureTile(
+                          icon: Icons.videocam_rounded,
+                          label: context.tr('act_live'),
+                          hint: context.tr('act_live_hint'),
+                          badge: _LiveBadge(pulse: _pulse),
+                          onTap: () => widget.onNavigate(2),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: KeyedSubtree(
+                        key: _infoKey,
+                        child: _FeatureTile(
+                          icon: Icons.menu_book_rounded,
+                          label: context.tr('act_fishinfo'),
+                          hint: context.tr('act_fishinfo_hint'),
+                          onTap: _openFishInfo,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // Two slim rows: lower priority than the tiles above
               KeyedSubtree(
-                key: _scanKey,
-                child: _ActionCard(
-                  wide: true,
-                  icon: Icons.camera_alt_rounded,
-                  label: context.tr('act_scan'),
-                  hint: context.tr('act_scan_hint'),
-                  highlight: true,
-                  onTap: () => widget.onNavigate(1),
+                key: _historyKey,
+                child: _SlimRow(
+                  icon: Icons.history_rounded,
+                  label: context.tr('act_history'),
+                  hint: context.tr('act_history_hint'),
+                  onTap: _openHistory,
                 ),
               ),
-              const SizedBox(height: 14),
-
-              // Row 1: Live detection + Fish Info & Guide
-              _cardRow(
-                KeyedSubtree(
-                  key: _liveKey,
-                  child: _ActionCard(
-                    icon: Icons.videocam_rounded,
-                    label: context.tr('act_live'),
-                    hint: context.tr('act_live_hint'),
-                    onTap: () => widget.onNavigate(2),
-                  ),
-                ),
-                KeyedSubtree(
-                  key: _infoKey,
-                  child: _ActionCard(
-                    icon: Icons.menu_book_rounded,
-                    label: context.tr('act_fishinfo'),
-                    hint: context.tr('act_fishinfo_hint'),
-                    onTap: _openFishInfo,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 14),
-
-              // Row 2: History + About
-              _cardRow(
-                KeyedSubtree(
-                  key: _historyKey,
-                  child: _ActionCard(
-                    icon: Icons.history_rounded,
-                    label: context.tr('act_history'),
-                    hint: context.tr('act_history_hint'),
-                    onTap: _openHistory,
-                  ),
-                ),
-                _ActionCard(
-                  icon: Icons.info_outline_rounded,
-                  label: context.tr('act_about'),
-                  hint: context.tr('act_about_hint'),
-                  onTap: _showAbout,
-                ),
+              const SizedBox(height: 10),
+              _SlimRow(
+                icon: Icons.info_outline_rounded,
+                label: context.tr('act_about'),
+                hint: context.tr('act_about_hint'),
+                onTap: _showAbout,
               ),
             ],
           ),
@@ -304,16 +321,168 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Two equal cards side by side, same height.
-  Widget _cardRow(Widget left, Widget right) {
-    return SizedBox(
-      height: 150,
-      child: Row(
-        children: [
-          Expanded(child: left),
-          const SizedBox(width: 14),
-          Expanded(child: right),
-        ],
+  // --- header --------------------------------------------------------------
+
+  Widget _header(BuildContext context) {
+    return Row(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.asset(
+            'assets/logo/logo_isdaai.png',
+            width: 44,
+            height: 44,
+            fit: BoxFit.contain,
+          ),
+        ),
+        const SizedBox(width: 12),
+        const Text(
+          'IsdaAI',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        const Spacer(),
+        // Offline status
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.wifi_off_rounded,
+                  size: 14,
+                  color: Colors.white,
+                ),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    context.tr('about_offline_title'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --- species strip -------------------------------------------------------
+
+  Widget _speciesSection(BuildContext context) {
+    final pal = context.pal;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: _openFishInfo,
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.tr('fishinfo_species_title'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.white.withValues(alpha: 0.9),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 98,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: supportedSpecies.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 14),
+            itemBuilder: (context, i) => _speciesItem(pal, supportedSpecies[i]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _speciesItem(AppPalette pal, FishSpecies s) {
+    const photo = 64.0;
+
+    final fallback = Container(
+      width: photo,
+      height: photo,
+      color: pal.surface,
+      child: Icon(Icons.set_meal_rounded, color: pal.link, size: 28),
+    );
+
+    return GestureDetector(
+      onTap: _openFishInfo,
+      child: SizedBox(
+        width: 74,
+        child: Column(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(2.5),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.white.withValues(alpha: 0.9),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: ClipOval(
+                child: s.imageAsset == null
+                    ? fallback
+                    : Image.asset(
+                        s.imageAsset!,
+                        width: photo,
+                        height: photo,
+                        fit: BoxFit.cover,
+                        cacheWidth: 200, // small copy in memory
+                        errorBuilder: (_, __, ___) => fallback,
+                      ),
+              ),
+            ),
+            const SizedBox(height: 7),
+            Text(
+              s.name,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -342,37 +511,50 @@ class _GuideCard extends StatelessWidget {
       // are blue instead of the white used by normal cards.
       child: GlassCard(
         radius: 24,
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
         opacity: 1.6,
         tint: AppColors.primaryDark,
         fill: AppColors.primaryDark.withValues(alpha: 0.25),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(slide.icon, color: Colors.white, size: 24),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(9),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(slide.icon, color: Colors.white, size: 22),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    context.tr(slide.titleKey),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      height: 1.15,
+                    ),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
-            Text(
-              context.tr(slide.titleKey),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Text(
-              context.tr(slide.descKey),
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: 0.88),
-                fontSize: 13,
-                height: 1.3,
+            const SizedBox(height: 10),
+            Expanded(
+              child: Text(
+                context.tr(slide.descKey),
+                maxLines: 5,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.88),
+                  fontSize: 13,
+                  height: 1.35,
+                ),
               ),
             ),
           ],
@@ -382,95 +564,344 @@ class _GuideCard extends StatelessWidget {
   }
 }
 
-/// A quick-action card.
-///  - wide: false -> compact square-ish card (icon on top, text below)
-///  - wide: true  -> full-width card (icon left, text middle, arrow right)
-class _ActionCard extends StatelessWidget {
+// ============================================================================
+// Scan hero
+// ============================================================================
+
+/// The main action: a big orange card with a camera button that gently
+/// pulses, so it is clear where to start.
+class _ScanHero extends StatelessWidget {
+  final Animation<double> pulse;
+  final String label;
+  final String hint;
+  final VoidCallback onTap;
+
+  const _ScanHero({
+    required this.pulse,
+    required this.label,
+    required this.hint,
+    required this.onTap,
+  });
+
+  static const double _radius = 28;
+
+  @override
+  Widget build(BuildContext context) {
+    final core = Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.white.withValues(alpha: 0.24),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.6),
+          width: 1.5,
+        ),
+      ),
+      child: const Icon(
+        Icons.camera_alt_rounded,
+        color: Colors.white,
+        size: 30,
+      ),
+    );
+
+    Widget ring(double p) => Opacity(
+      opacity: ((1 - p) * 0.55).clamp(0.0, 1.0),
+      child: Transform.scale(
+        scale: 1 + 0.4 * p,
+        child: Container(
+          width: 60,
+          height: 60,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white, width: 2),
+          ),
+        ),
+      ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(_radius),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFF8A65), AppColors.accent, Color(0xFFE64A19)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.accent.withValues(alpha: 0.45),
+            blurRadius: 28,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: CustomPaint(
+        foregroundPainter: const LiquidRimPainter(radius: _radius),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(_radius),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 20, 18, 20),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 84,
+                    height: 84,
+                    child: RepaintBoundary(
+                      child: AnimatedBuilder(
+                        animation: pulse,
+                        child: core,
+                        builder: (context, child) {
+                          final p1 = pulse.value;
+                          final p2 = (pulse.value + 0.5) % 1.0;
+                          return Stack(
+                            alignment: Alignment.center,
+                            clipBehavior: Clip.none,
+                            children: [ring(p1), ring(p2), child!],
+                          );
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          label,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w800,
+                            height: 1.15,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          hint,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.92),
+                            fontSize: 13,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.22),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ============================================================================
+// How-it-works slides
+// ============================================================================
+
+// ============================================================================
+// Secondary actions
+// ============================================================================
+
+/// Medium-weight action: icon on top, text below. Optional [badge] sits in
+/// the top-right corner (used for the LIVE marker).
+class _FeatureTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final String hint;
-  final bool highlight;
-  final bool wide;
+  final Widget? badge;
   final VoidCallback onTap;
 
-  const _ActionCard({
+  const _FeatureTile({
     required this.icon,
     required this.label,
     required this.hint,
     required this.onTap,
-    this.highlight = false,
-    this.wide = false,
+    this.badge,
   });
 
   @override
   Widget build(BuildContext context) {
     final pal = context.pal;
 
-    // Uses the theme palette (not AppColors.textDark) so it also reads
-    // correctly in Dark mode.
-    final fg = highlight ? Colors.white : pal.text;
-    final sub = highlight ? Colors.white.withValues(alpha: 0.9) : pal.muted;
-    final iconBg = highlight
-        ? Colors.white.withValues(alpha: 0.22)
-        : pal.link.withValues(alpha: 0.12);
-    final iconFg = highlight ? Colors.white : pal.link;
-
-    final iconBox = Container(
-      padding: EdgeInsets.all(wide ? 14 : 10),
-      decoration: BoxDecoration(
-        color: iconBg,
-        borderRadius: BorderRadius.circular(wide ? 16 : 12),
-      ),
-      child: Icon(icon, color: iconFg, size: wide ? 30 : 22),
-    );
-
-    final texts = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          label,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: fg,
-            fontWeight: FontWeight.w700,
-            fontSize: wide ? 18 : 15,
-            height: 1.15,
+    return GlassCard(
+      radius: 22,
+      padding: const EdgeInsets.all(16),
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: pal.link.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: pal.link, size: 24),
+              ),
+              if (badge != null) ...[const Spacer(), badge!],
+            ],
           ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          hint,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(color: sub, fontSize: 12, height: 1.25),
-        ),
-      ],
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: pal.text,
+                  fontWeight: FontWeight.w700,
+                  fontSize: 15,
+                  height: 1.15,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                hint,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: pal.muted, fontSize: 12, height: 1.25),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
+  }
+}
+
+/// Low-priority action: one slim row with a chevron.
+class _SlimRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String hint;
+  final VoidCallback onTap;
+
+  const _SlimRow({
+    required this.icon,
+    required this.label,
+    required this.hint,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final pal = context.pal;
 
     return GlassCard(
       radius: 20,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       onTap: onTap,
-      // The main action is orange glass; the others are normal glass.
-      opacity: highlight ? 1.2 : 2.0,
-      tint: highlight ? AppColors.accent : null,
-      fill: highlight ? AppColors.accent.withValues(alpha: 0.7) : null,
-      child: wide
-          ? Row(
-              children: [
-                iconBox,
-                const SizedBox(width: 16),
-                Expanded(child: texts),
-                Icon(Icons.chevron_right_rounded, color: fg, size: 28),
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [iconBox, texts],
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(9),
+            decoration: BoxDecoration(
+              color: pal.link.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
             ),
+            child: Icon(icon, color: pal.link, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: pal.text,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 1),
+                Text(
+                  hint,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: pal.muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Icon(Icons.chevron_right_rounded, color: pal.muted),
+        ],
+      ),
+    );
+  }
+}
+
+/// Small red LIVE marker with a soft glow, same look as the one on the
+/// bottom nav bar.
+class _LiveBadge extends StatelessWidget {
+  final Animation<double> pulse;
+  const _LiveBadge({required this.pulse});
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: pulse,
+      builder: (context, _) {
+        final glow = 3 + 5 * math.sin(pulse.value * math.pi);
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+          decoration: BoxDecoration(
+            color: AppColors.danger,
+            borderRadius: BorderRadius.circular(7),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.danger.withValues(alpha: 0.55),
+                blurRadius: glow,
+                spreadRadius: 0.5,
+              ),
+            ],
+          ),
+          child: const Text(
+            'LIVE',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 9,
+              fontWeight: FontWeight.bold,
+              letterSpacing: 0.5,
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -48,7 +48,7 @@ flutter:
     - assets/fish_images/
     - assets/logo/
     - assets/models/yolo_fish_detector.tflite
-    - assets/models/isdaai_14classes.onnx
+    - assets/models/isdaai_15classes.onnx
     - assets/models/labels.txt
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
@@ -64,4 +64,4 @@ flutter_native_splash:
   background_image: assets/splash/splash.png
   android_12:
     color: "#FFFFFF"
-    image: assets/logo/logo_isdaai.png
+    image: assets/splash/splash_icon.png

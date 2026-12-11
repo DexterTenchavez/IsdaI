@@ -6,6 +6,7 @@ Carabalyas_Fresh
 Carabalyas_Stale
 Multiple_Fish
 Not_Fish
+Other_Fish
 Silay_Fresh
 Silay_Stale
 Tilapia_Fresh

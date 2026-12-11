@@ -180,6 +180,10 @@ const Map<String, String> _en = {
   'wrong_body':
       'IsdaAI thinks this fish is {detected} ({pct}% match). Pick {detected} or Auto, then scan again.',
 
+  'other_title': 'Fish not supported',
+  'other_body':
+      'This looks like a fish IsdaAI does not support yet. It only checks Bangus, Tilapia, Andohaw, Timbungan, Silay, and Carabalyas.',
+
   // Recipes
   'rec_suggestions': 'Recipe suggestions',
   'rec_all': 'All recipes',
@@ -397,6 +401,10 @@ const Map<String, String> _tl = {
   'wrong_title': 'Hindi ito {picked}',
   'wrong_body':
       'Sa tingin ng IsdaAI, {detected} ang isdang ito ({pct}% tugma). Piliin ang {detected} o Auto, saka mag-scan muli.',
+
+  'other_title': 'Hindi sinusuportahang isda',
+  'other_body':
+      'Mukhang isdang hindi pa sinusuportahan ng IsdaAI ito. Bangus, Tilapia, Andohaw, Timbungan, Silay, at Carabalyas lang ang sinusuri nito.',
 
   // Recipes
   'rec_suggestions': 'Mga mungkahing recipe',
