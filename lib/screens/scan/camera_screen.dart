@@ -14,7 +14,11 @@ const String _kAuto = '__auto__';
 
 class CameraScreen extends StatefulWidget {
   final VoidCallback? onClose;
-  const CameraScreen({super.key, this.onClose});
+
+  /// Switches to Live detection (used by the "too many fish" result).
+  final VoidCallback? onLive;
+
+  const CameraScreen({super.key, this.onClose, this.onLive});
 
   @override
   State<CameraScreen> createState() => _CameraScreenState();
@@ -162,16 +166,31 @@ class _CameraScreenState extends State<CameraScreen> {
       final finalResult = _species == null
           ? result
           : result.checkPickedSpecies(_species!);
-      Navigator.push(
+      Navigator.push<String>(
         context,
         MaterialPageRoute(
           builder: (_) =>
               ResultScreen(result: finalResult, imagePath: file.path),
         ),
-      );
+      ).then((action) {
+        if (action == 'live') _openLive();
+      });
     } else {
       _showMessage('cam_analyze_fail');
     }
+  }
+
+  /// Frees the camera first, then switches to Live detection, so the two
+  /// screens don't fight over the camera.
+  Future<void> _openLive() async {
+    if (!mounted || widget.onLive == null) return;
+
+    final controller = _controller;
+    setState(() => _controller = null);
+    await WidgetsBinding.instance.endOfFrame;
+    await controller?.dispose();
+
+    if (mounted) widget.onLive!();
   }
 
   Future<void> _takePicture() async {

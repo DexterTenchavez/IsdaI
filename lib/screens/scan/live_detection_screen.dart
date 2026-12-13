@@ -37,7 +37,7 @@ class _LiveDetectionScreenState extends State<LiveDetectionScreen> {
   /// Boxes below this confidence are hidden.
   /// Raise it (0.6) if you see false detections,
   /// lower it (0.4) if real fish are missed.
-  static const double _confidenceThreshold = 0.5;
+  static const double _confidenceThreshold = 0.25;
 
   /// How much two boxes may overlap before one is removed.
   /// Higher = keeps more overlapping fish (good for piles).

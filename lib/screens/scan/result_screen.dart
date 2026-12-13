@@ -271,6 +271,29 @@ class _ResultScreenState extends State<ResultScreen> {
                 const SizedBox(height: 12),
               ],
 
+              // Live detection button: only when there are too many fish
+              if (result.status == ScanStatus.multipleFish &&
+                  !_fromHistory) ...[
+                ElevatedButton.icon(
+                  onPressed: () => Navigator.pop(context, 'live'),
+                  icon: const Icon(Icons.videocam_rounded),
+                  label: Text(context.tr('btn_use_live')),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.accent,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size.fromHeight(54),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    textStyle: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
+
               ElevatedButton.icon(
                 onPressed: () => Navigator.pop(context),
                 icon: Icon(

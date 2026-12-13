@@ -112,7 +112,7 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
 
     final screens = [
       HomeScreen(onNavigate: _onTap),
-      CameraScreen(onClose: () => _onTap(0)),
+      CameraScreen(onClose: () => _onTap(0), onLive: () => _onTap(2)),
       LiveDetectionScreen(onClose: () => _onTap(0)),
       const SettingsScreen(),
     ];

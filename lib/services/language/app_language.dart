@@ -165,7 +165,9 @@ const Map<String, String> _en = {
   'notfish_body':
       'Point the camera at one fish and show the eye or gills, then try again.',
   'multi_title': 'Too many fish in the photo',
-  'multi_body': 'Please take a photo of one fish at a time.',
+  'multi_body':
+      'Please take a photo of one fish at a time. To check many fish at once, use Live detection.',
+  'btn_use_live': 'Use Live Detection',
   'low_title': "Couldn't tell clearly",
   'low_body':
       'The photo was hard to judge. Try better light, move closer to the eye or gills, and hold steady.',
@@ -387,7 +389,9 @@ const Map<String, String> _tl = {
   'notfish_body':
       'Itutok ang kamera sa isang isda at ipakita ang mata o hasang, saka subukan muli.',
   'multi_title': 'Masyadong maraming isda sa litrato',
-  'multi_body': 'Mangyaring kumuha ng litrato ng isang isda lang.',
+  'multi_body':
+      'Mangyaring kumuha ng litrato ng isang isda lang. Para masuri ang maraming isda nang sabay, gamitin ang Live detection.',
+  'btn_use_live': 'Gamitin ang Live Detection',
   'low_title': 'Hindi malinaw ang resulta',
   'low_body':
       'Mahirap husgahan ang litrato. Subukan ang mas maliwanag na ilaw, lumapit sa mata o hasang, at panatilihing steady ang kamay.',
