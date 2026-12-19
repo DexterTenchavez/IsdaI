@@ -599,7 +599,7 @@ class _ScanHero extends StatelessWidget {
         ),
       ),
       child: const Icon(
-        Icons.camera_alt_rounded,
+        Icons.document_scanner_rounded,
         color: Colors.white,
         size: 30,
       ),

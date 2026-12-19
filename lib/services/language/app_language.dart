@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../models/recipe.dart';
-import 'history_strings.dart';
 
 /// Languages the app supports (SRS FR-27: English or Tagalog).
 enum AppLang { en, tl }
@@ -73,6 +72,20 @@ extension TrContext on BuildContext {
       AppLanguageScope.of(this).tr(key, args: args);
 }
 
+/// Quick English / Tagalog text without adding a key to the tables below.
+///
+///   Text(context.pick('Text size', 'Laki ng text'))
+///
+/// Like context.tr(), it rebuilds the widget when the language changes.
+extension PickLanguage on BuildContext {
+  String pick(String en, String tl) =>
+      AppLanguageScope.of(this).lang == AppLang.tl ? tl : en;
+}
+
+// ============================================================================
+// HELPERS
+// ============================================================================
+
 /// Recipe helpers (the Recipe model itself has no language).
 String recipeTimeLabel(BuildContext c, Recipe r) {
   if (r.totalMinutes != null) {
@@ -87,6 +100,48 @@ String recipeTimeLabel(BuildContext c, Recipe r) {
 String recipeServingsLabel(BuildContext c, Recipe r) => r.servings != null
     ? c.tr('servings', args: {'n': '${r.servings}'})
     : c.tr('servings_none');
+
+const List<String> _monthsEn = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+const List<String> _monthsTl = [
+  'Ene',
+  'Peb',
+  'Mar',
+  'Abr',
+  'May',
+  'Hun',
+  'Hul',
+  'Ago',
+  'Set',
+  'Okt',
+  'Nob',
+  'Dis',
+];
+
+/// "Oct 30, 2026 • 3:45 PM" in the current app language.
+String scanDateLabel(BuildContext context, DateTime d) {
+  final tagalog = AppLanguageScope.of(context).lang == AppLang.tl;
+  final months = tagalog ? _monthsTl : _monthsEn;
+
+  final hour12 = d.hour % 12 == 0 ? 12 : d.hour % 12;
+  final minute = d.minute.toString().padLeft(2, '0');
+  final ampm = d.hour >= 12 ? 'PM' : 'AM';
+
+  return '${months[d.month - 1]} ${d.day}, ${d.year} • $hour12:$minute $ampm';
+}
 
 // ============================================================================
 // TRANSLATIONS  (edit the wording here)
@@ -127,6 +182,9 @@ const Map<String, String> _en = {
   'cam_wrong': 'Something went wrong: {error}',
   'cam_flash_na': 'Flash is not available on this device.',
   'species_label': 'Species',
+  'Species': 'Species',
+  'Auto': 'Auto',
+  'Species Auto Hint': 'Let IsdaAI guess the species',
   'act_fishinfo': 'Fish Info & Guide',
   'act_fishinfo_hint': 'Learn the 6 supported fish',
   'fishinfo_title': 'Fish Info & Guide',
@@ -140,7 +198,7 @@ const Map<String, String> _en = {
   'guide_step5': 'Choose the fish species first, then take or pick the photo.',
 
   // Live scan
-  'live_none': 'No detections (frames: {frames})',
+  'live_none': 'No detections',
   'live_found': '{count} found • {label} {pct}%',
   'live_stop': 'Stop Detection',
   'fresh': 'Fresh',
@@ -181,10 +239,35 @@ const Map<String, String> _en = {
   'wrong_title': 'This is not {picked}',
   'wrong_body':
       'IsdaAI thinks this fish is {detected} ({pct}% match). Pick {detected} or Auto, then scan again.',
-
   'other_title': 'Fish not supported',
   'other_body':
       'This looks like a fish IsdaAI does not support yet. It only checks Bangus, Tilapia, Andohaw, Timbungan, Silay, and Carabalyas.',
+
+  // History
+  'history_title': 'Scan history',
+  'history_detail_title': 'Scan details',
+  'history_empty_title': 'No saved scans yet',
+  'history_empty_body':
+      'Scan a fish, then tap Save to history to keep the result here.',
+  'history_load_fail': 'Could not load your history.',
+  'btn_save_history': 'Save to history',
+  'btn_saved_history': 'Saved to history',
+  'btn_back_history': 'Back to history',
+  'snack_history_saved': 'Scan saved to history',
+  'snack_history_fail': 'Could not save this scan.',
+  'history_select': 'Select',
+  'history_selected': '{n} selected',
+  'history_select_all': 'Select all',
+  'history_deselect_all': 'Deselect all',
+  'history_delete': 'Delete',
+  'history_clear_all': 'Clear all',
+  'history_delete_title': 'Delete selected scans?',
+  'history_delete_body':
+      'The selected scans and their photos will be removed from this phone. This cannot be undone.',
+  'history_clear_title': 'Clear all history?',
+  'history_clear_body':
+      'All saved scans and their photos will be removed from this phone. This cannot be undone.',
+  'cancel': 'Cancel',
 
   // Recipes
   'rec_suggestions': 'Recipe suggestions',
@@ -310,8 +393,6 @@ const Map<String, String> _en = {
   'tour_res_save_b': 'Keep this scan on your phone so you can open it later.',
   'tour_res_recipe_t': 'Recipe ideas',
   'tour_res_recipe_b': 'For fresh fish, get recipes that match the species.',
-
-  ...historyEn,
 };
 
 const Map<String, String> _tl = {
@@ -350,6 +431,9 @@ const Map<String, String> _tl = {
   'cam_wrong': 'May nangyaring mali: {error}',
   'cam_flash_na': 'Walang flash ang device na ito.',
   'species_label': 'Uri',
+  'Species': 'Uri',
+  'Auto': 'Auto',
+  'Species Auto Hint': 'Hayaan ang IsdaAI na manghula ng uri',
   'act_fishinfo': 'Impormasyon at Gabay sa Isda',
   'act_fishinfo_hint': 'Alamin ang 6 na sinusuportahang isda',
   'fishinfo_title': 'Impormasyon at Gabay sa Isda',
@@ -364,7 +448,7 @@ const Map<String, String> _tl = {
       'Piliin muna ang uri ng isda, saka kumuha o pumili ng litrato.',
 
   // Live scan
-  'live_none': 'Walang natuklasan (frames: {frames})',
+  'live_none': 'Walang natuklasan',
   'live_found': '{count} natagpuan • {label} {pct}%',
   'live_stop': 'Ihinto ang Pagtuklas',
   'fresh': 'Sariwa',
@@ -405,10 +489,35 @@ const Map<String, String> _tl = {
   'wrong_title': 'Hindi ito {picked}',
   'wrong_body':
       'Sa tingin ng IsdaAI, {detected} ang isdang ito ({pct}% tugma). Piliin ang {detected} o Auto, saka mag-scan muli.',
-
   'other_title': 'Hindi sinusuportahang isda',
   'other_body':
       'Mukhang isdang hindi pa sinusuportahan ng IsdaAI ito. Bangus, Tilapia, Andohaw, Timbungan, Silay, at Carabalyas lang ang sinusuri nito.',
+
+  // History
+  'history_title': 'Kasaysayan ng scan',
+  'history_detail_title': 'Detalye ng scan',
+  'history_empty_title': 'Wala pang naka-save na scan',
+  'history_empty_body':
+      'Mag-scan ng isda, saka pindutin ang I-save sa kasaysayan para itago ang resulta rito.',
+  'history_load_fail': 'Hindi ma-load ang kasaysayan mo.',
+  'btn_save_history': 'I-save sa kasaysayan',
+  'btn_saved_history': 'Naka-save sa kasaysayan',
+  'btn_back_history': 'Bumalik sa kasaysayan',
+  'snack_history_saved': 'Na-save ang scan sa kasaysayan',
+  'snack_history_fail': 'Hindi ma-save ang scan na ito.',
+  'history_select': 'Pumili',
+  'history_selected': '{n} ang napili',
+  'history_select_all': 'Piliin lahat',
+  'history_deselect_all': 'Alisin ang lahat sa pagpili',
+  'history_delete': 'Burahin',
+  'history_clear_all': 'Burahin lahat',
+  'history_delete_title': 'Burahin ang mga napiling scan?',
+  'history_delete_body':
+      'Tatanggalin sa telepono ang mga napiling scan at ang mga litrato nito. Hindi na ito maibabalik.',
+  'history_clear_title': 'Burahin ang buong kasaysayan?',
+  'history_clear_body':
+      'Tatanggalin sa telepono ang lahat ng naka-save na scan at ang mga litrato nito. Hindi na ito maibabalik.',
+  'cancel': 'Kanselahin',
 
   // Recipes
   'rec_suggestions': 'Mga mungkahing recipe',
@@ -540,6 +649,4 @@ const Map<String, String> _tl = {
   'tour_res_recipe_t': 'Mga ideya sa recipe',
   'tour_res_recipe_b':
       'Para sa sariwang isda, kumuha ng mga recipe na tugma sa uri.',
-
-  ...historyTl,
 };

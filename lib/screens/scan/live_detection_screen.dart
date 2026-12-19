@@ -29,14 +29,8 @@ class LiveDetectionScreen extends StatefulWidget {
 }
 
 class _LiveDetectionScreenState extends State<LiveDetectionScreen> {
-  /// Width / height of the camera frame as shown in portrait.
-  /// If the boxes look shifted or stretched, try 9 / 16 or 4 / 3 here.
   static const double _cameraAspect = 3 / 4;
 
-  // ====== DETECTION SETTINGS ======
-  /// Boxes below this confidence are hidden.
-  /// Raise it (0.6) if you see false detections,
-  /// lower it (0.4) if real fish are missed.
   static const double _confidenceThreshold = 0.25;
 
   /// How much two boxes may overlap before one is removed.
@@ -55,7 +49,6 @@ class _LiveDetectionScreenState extends State<LiveDetectionScreen> {
       ValueNotifier<List<YOLOResult>>(const []);
 
   bool _torchOn = false;
-  int _frames = 0;
   Timer? _initTimer;
 
   // Targets for the first-time tour.
@@ -128,7 +121,6 @@ class _LiveDetectionScreenState extends State<LiveDetectionScreen> {
   }
 
   void _onResults(List<YOLOResult> results) {
-    _frames++;
     _detections.value = List<YOLOResult>.of(results);
     if (results.isNotEmpty) {
       final best = _best(results);
@@ -270,7 +262,7 @@ class _LiveDetectionScreenState extends State<LiveDetectionScreen> {
                   builder: (_, results, __) {
                     if (results.isEmpty) {
                       return Text(
-                        context.tr('live_none', args: {'frames': '$_frames'}),
+                        context.tr('live_none'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                           color: Colors.white70,

@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import '../../services/language/app_language.dart';
+import '../../services/settings/text_size_controller.dart';
 import '../../services/settings/theme_controller.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/day_night_toggle.dart';
 import '../../widgets/underwater_background.dart';
 import '../history/history_screen.dart';
 import '../about/about_screen.dart';
+import '../safety/food_safety_screen.dart';
 
 /// One row in the bottom-sheet picker (used for Language).
 class _Choice {
@@ -130,7 +132,10 @@ class SettingsScreen extends StatelessWidget {
           elevation: 0,
         ),
         body: ListenableBuilder(
-          listenable: ThemeController.instance,
+          listenable: Listenable.merge([
+            ThemeController.instance,
+            TextSizeController.instance,
+          ]),
           builder: (context, _) {
             final isDark = ThemeController.instance.isDark;
             return ListView(
@@ -153,6 +158,7 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _setDark(!isDark),
                   trailing: DayNightToggle(isDark: isDark, onChanged: _setDark),
                 ),
+                _textSizeCard(context),
                 const SizedBox(height: 20),
                 _sectionLabel(context.tr('sec_data')),
                 _tile(
@@ -163,6 +169,24 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => Navigator.push(
                     context,
                     MaterialPageRoute(builder: (_) => const HistoryScreen()),
+                  ),
+                ),
+                const SizedBox(height: 20),
+                _sectionLabel(context.pick('Safety', 'Kaligtasan')),
+                _tile(
+                  context,
+                  Icons.health_and_safety_rounded,
+                  context.pick(
+                    'Food safety & cautions',
+                    'Kaligtasan sa pagkain',
+                  ),
+                  context.pick(
+                    'Handling, cooking and who should be careful',
+                    'Paghawak, pagluluto at sino ang dapat mag-ingat',
+                  ),
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const FoodSafetyScreen()),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -178,6 +202,85 @@ class SettingsScreen extends StatelessWidget {
             );
           },
         ),
+      ),
+    );
+  }
+
+  /// Text size: a slider from 90% to 130%. The whole app changes at once.
+  Widget _textSizeCard(BuildContext context) {
+    final pal = context.pal;
+    final size = TextSizeController.instance;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
+      decoration: BoxDecoration(
+        color: pal.surface.withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: pal.link.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(
+                  Icons.text_fields_rounded,
+                  color: pal.link,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.pick('Text size', 'Laki ng text'),
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        color: pal.text,
+                      ),
+                    ),
+                    Text(
+                      context.pick(
+                        'Make the text easier to read',
+                        'Gawing mas madaling basahin ang text',
+                      ),
+                      style: TextStyle(fontSize: 12, color: pal.muted),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                size.label,
+                style: TextStyle(fontWeight: FontWeight.w700, color: pal.link),
+              ),
+            ],
+          ),
+          Row(
+            children: [
+              Text('A', style: TextStyle(fontSize: 13, color: pal.muted)),
+              Expanded(
+                child: Slider(
+                  value: size.scale,
+                  min: TextSizeController.min,
+                  max: TextSizeController.max,
+                  divisions: TextSizeController.steps,
+                  label: size.label,
+                  activeColor: AppColors.accent,
+                  onChanged: (v) => size.set(v),
+                ),
+              ),
+              Text('A', style: TextStyle(fontSize: 22, color: pal.muted)),
+            ],
+          ),
+        ],
       ),
     );
   }

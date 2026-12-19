@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'theme/app_theme.dart';
 import 'services/language/app_language.dart';
+import 'services/settings/text_size_controller.dart';
 import 'services/settings/theme_controller.dart';
 import 'screens/home/home_screen.dart';
+import 'screens/recipes/recipe_recommendation_screen.dart';
 import 'screens/scan/camera_screen.dart';
 import 'screens/scan/live_detection_screen.dart';
 import 'screens/settings/settings_screen.dart';
@@ -29,6 +31,7 @@ Future<void> main() async {
   // Load the saved language and theme before the first screen is drawn.
   await AppLanguage.instance.load();
   await ThemeController.instance.load();
+  await TextSizeController.instance.load();
 
   runApp(
     AppLanguageScope(language: AppLanguage.instance, child: const IsdaAIApp()),
@@ -40,9 +43,13 @@ class IsdaAIApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Rebuilds MaterialApp when the user picks Light or Dark in Settings.
+    // Rebuilds MaterialApp when the user changes the theme or the text size
+    // in Settings.
     return ListenableBuilder(
-      listenable: ThemeController.instance,
+      listenable: Listenable.merge([
+        ThemeController.instance,
+        TextSizeController.instance,
+      ]),
       builder: (context, _) {
         return MaterialApp(
           title: 'IsdaAI',
@@ -50,6 +57,18 @@ class IsdaAIApp extends StatelessWidget {
           theme: AppTheme.light,
           darkTheme: AppTheme.dark,
           themeMode: ThemeController.instance.mode,
+          // Text size from Settings, on top of the phone's own text size.
+          builder: (context, child) {
+            final media = MediaQuery.of(context);
+            final factor =
+                (media.textScaler.scale(1) * TextSizeController.instance.scale)
+                    .clamp(0.8, 1.6)
+                    .toDouble();
+            return MediaQuery(
+              data: media.copyWith(textScaler: TextScaler.linear(factor)),
+              child: child!,
+            );
+          },
           home: const SplashScreen(home: MainNavigationWrapper()),
         );
       },
@@ -127,7 +146,16 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
         extendBody: true,
         body: screens[_currentIndex],
         bottomNavigationBar: showNavBar
-            ? AppNavBar(currentIndex: _currentIndex, onTap: _onTap)
+            ? AppNavBar(
+                currentIndex: _currentIndex,
+                onTap: _onTap,
+                onRecipes: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const RecipeRecommendationScreen(),
+                  ),
+                ),
+              )
             : null,
       ),
     );

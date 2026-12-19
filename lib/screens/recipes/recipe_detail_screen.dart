@@ -4,6 +4,7 @@ import '../../services/language/app_language.dart';
 import '../../services/storage/recipe_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/underwater_background.dart';
+import '../safety/food_safety_screen.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
@@ -152,6 +153,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                     for (var i = 0; i < r.instructions.length; i++)
                       _step(i + 1, r.instructions[i]),
                   ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              // Caution about the food: opens the Food safety screen.
+              FoodSafetyLink(
+                message: context.pick(
+                  'Check allergies and bones. Cook fish to 63 °C (145 °F).',
+                  'Suriin ang allergy at tinik. Lutuin ang isda hanggang 63 °C (145 °F).',
                 ),
               ),
               const SizedBox(height: 20),

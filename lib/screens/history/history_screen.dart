@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../models/scan_record.dart';
 import '../../services/language/app_language.dart';
-import '../../services/language/date_label.dart';
 import '../../services/storage/history_database.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/underwater_background.dart';

@@ -3,11 +3,22 @@ import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'liquid_glass.dart';
 
+/// Bottom bar: Home | Recipes | [big Scan button] | Live | Settings
+///
+/// Page indexes stay the same as before (0 Home, 1 Scan, 2 Live, 3 Settings),
+/// so MainNavigationWrapper and HomeScreen keep working. Recipes is not a tab:
+/// it opens its own screen through [onRecipes].
 class AppNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
+  final VoidCallback onRecipes;
 
-  const AppNavBar({super.key, required this.currentIndex, required this.onTap});
+  const AppNavBar({
+    super.key,
+    required this.currentIndex,
+    required this.onTap,
+    required this.onRecipes,
+  });
 
   /// Flutter has no official "which navigation mode?" API, so we read the
   /// system bottom inset instead:
@@ -16,7 +27,15 @@ class AppNavBar extends StatelessWidget {
   ///   - no inset (older Android, not edge-to-edge): 0
   static const double _threeButtonInset = 32;
   static const double _barHeight = 68;
-  static const int _itemCount = 4;
+
+  /// Home, Recipes, Scan (middle), Live, Settings.
+  static const int _slotCount = 5;
+
+  /// The big scan button. It sits fully inside the bar.
+  static const double _scanSize = 56;
+
+  /// Page index -> position in the bar (the Scan button is not in the lens).
+  static const Map<int, int> _slotOfPage = {0: 0, 2: 3, 3: 4};
 
   // Icon colors. In light mode the bar sits on bright blue water, so the
   // icons need to be dark enough to read on the white glass.
@@ -50,6 +69,8 @@ class AppNavBar extends StatelessWidget {
         ? Colors.transparent
         : Colors.white.withValues(alpha: 0.62);
 
+    final lensSlot = _slotOfPage[currentIndex]; // null on the Scan page
+
     return Padding(
       padding: EdgeInsets.fromLTRB(leftGap, 0, rightGap, bottomGap),
       child: LiquidGlass(
@@ -63,39 +84,56 @@ class AppNavBar extends StatelessWidget {
           decoration: BoxDecoration(color: readableFill),
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final slotW = constraints.maxWidth / _itemCount;
-              const inset = 6.0;
+              final slotW = constraints.maxWidth / _slotCount;
+              const inset = 4.0;
 
               return Stack(
                 children: [
                   // Liquid "lens" that slides (with a little overshoot) to the
                   // selected item.
-                  AnimatedPositioned(
-                    duration: const Duration(milliseconds: 520),
-                    curve: Curves.easeOutBack,
-                    left: currentIndex * slotW + inset,
-                    top: 7,
-                    width: slotW - inset * 2,
-                    height: _barHeight - 14,
-                    child: const _LensPill(),
-                  ),
+                  if (lensSlot != null)
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 520),
+                      curve: Curves.easeOutBack,
+                      left: lensSlot * slotW + inset,
+                      top: 7,
+                      width: slotW - inset * 2,
+                      height: _barHeight - 14,
+                      child: const _LensPill(),
+                    ),
                   Row(
                     children: [
                       _slot(
                         child: _icon(context, Icons.home_rounded, 0),
-                        index: 0,
+                        onTap: () => onTap(0),
+                        label: 'Home',
                       ),
                       _slot(
-                        child: _icon(context, Icons.camera_alt_rounded, 1),
-                        index: 1,
+                        // Recipes opens its own screen, so it is never
+                        // "selected" in the bar.
+                        child: _icon(
+                          context,
+                          Icons.restaurant_menu_rounded,
+                          -1,
+                        ),
+                        onTap: onRecipes,
+                        label: 'Recipes',
+                      ),
+                      // Big scan button, inside the bar.
+                      Expanded(
+                        child: Center(
+                          child: _ScanButton(onTap: () => onTap(1)),
+                        ),
                       ),
                       _slot(
                         child: _LiveIcon(selected: currentIndex == 2),
-                        index: 2,
+                        onTap: () => onTap(2),
+                        label: 'Live detection',
                       ),
                       _slot(
                         child: _icon(context, Icons.settings_rounded, 3),
-                        index: 3,
+                        onTap: () => onTap(3),
+                        label: 'Settings',
                       ),
                     ],
                   ),
@@ -108,12 +146,20 @@ class AppNavBar extends StatelessWidget {
     );
   }
 
-  Widget _slot({required Widget child, required int index}) {
+  Widget _slot({
+    required Widget child,
+    required VoidCallback onTap,
+    required String label,
+  }) {
     return Expanded(
-      child: GestureDetector(
-        onTap: () => onTap(index),
-        behavior: HitTestBehavior.opaque,
-        child: Center(child: child),
+      child: Semantics(
+        button: true,
+        label: label,
+        child: GestureDetector(
+          onTap: onTap,
+          behavior: HitTestBehavior.opaque,
+          child: Center(child: child),
+        ),
       ),
     );
   }
@@ -132,6 +178,58 @@ class AppNavBar extends StatelessWidget {
           icon,
           size: 26,
           color: Color.lerp(off, on, t.clamp(0.0, 1.0)),
+        ),
+      ),
+    );
+  }
+}
+
+/// The big round orange Scan button (scan icon, not a camera icon).
+class _ScanButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ScanButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: 'Scan',
+      child: Container(
+        width: AppNavBar._scanSize,
+        height: AppNavBar._scanSize,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFFFF8A65), AppColors.accent, Color(0xFFE64A19)],
+          ),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.9),
+            width: 2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.accent.withValues(alpha: 0.5),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          shape: const CircleBorder(),
+          child: InkWell(
+            customBorder: const CircleBorder(),
+            onTap: onTap,
+            child: const Center(
+              child: Icon(
+                Icons.document_scanner_rounded,
+                color: Colors.white,
+                size: 30,
+              ),
+            ),
+          ),
         ),
       ),
     );
