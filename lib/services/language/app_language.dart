@@ -269,17 +269,16 @@ const Map<String, String> _en = {
       'All saved scans and their photos will be removed from this phone. This cannot be undone.',
   'cancel': 'Cancel',
 
+  // Food safety
+  'food_safety_title': 'Food safety & cautions',
+  'food_safety_sub': 'Handling, cooking and who should be careful',
+
   // Recipes
   'rec_suggestions': 'Recipe suggestions',
   'rec_all': 'All recipes',
-  'rec_intro': 'Your {fish} is fresh. Here are some ways to cook it.',
-  'fish_word': 'fish',
-  'rec_all_intro': 'Every recipe saved in the app.',
   'chip_this': 'This fish ({species})',
-  'chip_all': 'All fish',
   'chip_saved': 'Saved',
   'rec_none_saved': 'No saved recipes yet. Open a recipe and tap Save recipe.',
-  'btn_view_all': 'View All Recipes',
   'detail_title': 'Recipe',
   'ingredients': 'Ingredients',
   'equipment': 'Equipment',
@@ -342,7 +341,6 @@ const Map<String, String> _en = {
   'tour_skip': 'Skip',
   'tour_done': 'Got it',
   'tour_step': '{n} of {total}',
-  'set_guide_done': 'Done. The guide will show again on each screen.',
   'tour_home_welcome_t': 'Welcome to IsdaAI',
   'tour_home_welcome_b': 'Let us show you around. It takes less than a minute.',
   'tour_home_slides_t': 'Quick tips',
@@ -519,18 +517,17 @@ const Map<String, String> _tl = {
       'Tatanggalin sa telepono ang lahat ng naka-save na scan at ang mga litrato nito. Hindi na ito maibabalik.',
   'cancel': 'Kanselahin',
 
+  // Food safety
+  'food_safety_title': 'Kaligtasan sa pagkain',
+  'food_safety_sub': 'Paghawak, pagluluto at sino ang dapat mag-ingat',
+
   // Recipes
   'rec_suggestions': 'Mga mungkahing recipe',
   'rec_all': 'Lahat ng recipe',
-  'rec_intro': 'Sariwa ang {fish} mo. Narito ang ilang paraan para lutuin ito.',
-  'fish_word': 'isda',
-  'rec_all_intro': 'Lahat ng recipe sa app.',
   'chip_this': 'Isdang ito ({species})',
-  'chip_all': 'Lahat ng isda',
   'chip_saved': 'Naka-save',
   'rec_none_saved':
       'Wala pang naka-save na recipe. Magbukas ng recipe at pindutin ang I-save ang recipe.',
-  'btn_view_all': 'Tingnan ang Lahat ng Recipe',
   'detail_title': 'Recipe',
   'ingredients': 'Mga Sangkap',
   'equipment': 'Mga Kagamitan',
@@ -593,7 +590,6 @@ const Map<String, String> _tl = {
   'tour_skip': 'Laktawan',
   'tour_done': 'Sige',
   'tour_step': '{n} ng {total}',
-  'set_guide_done': 'Tapos na. Lalabas muli ang gabay sa bawat screen.',
   'tour_home_welcome_t': 'Maligayang pagdating sa IsdaAI',
   'tour_home_welcome_b':
       'Ipapakita namin sa iyo ang app. Wala pang isang minuto ito.',

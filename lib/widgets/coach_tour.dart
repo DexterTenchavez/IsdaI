@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/language/app_language.dart';
-import '../services/storage/guide_store.dart';
+import '../services/storage/local_store.dart';
 import '../theme/app_theme.dart';
 
 class CoachStep {

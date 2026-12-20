@@ -3,11 +3,10 @@ import 'package:flutter/material.dart';
 import '../../models/scan_record.dart';
 import '../../services/language/app_language.dart';
 import '../../services/ai/classifier_service.dart';
-import '../../services/language/date_label.dart';
 import '../../services/storage/history_database.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/coach_tour.dart';
-import '../../widgets/glass_card.dart';
+import '../../widgets/glass.dart';
 import '../../widgets/underwater_background.dart';
 import '../recipes/recipe_recommendation_screen.dart';
 

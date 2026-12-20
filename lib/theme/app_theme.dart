@@ -9,6 +9,13 @@ class AppColors {
   static const Color background = Color.fromARGB(255, 105, 164, 242);
   static const Color textDark = Color(0xFF1B2430);
   static const Color danger = Color(0xFFD32F2F);
+
+  /// The orange gradient used on the scan button, scan card and recipe icons.
+  static const LinearGradient accentGradient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFFFF8A65), accent, Color(0xFFE64A19)],
+  );
 }
 
 /// Colors that change between Light and Dark. Read them with `context.pal`.
@@ -29,8 +36,7 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color waterTop; // underwater gradient
   final Color waterMid;
   final Color waterBottom;
-  final Color
-  navGlass; // nav bar tint (alpha is applied in the nav bar) // nav bar outline
+  final Color navGlass; // glass tint (alpha is applied by LiquidGlass)
 
   const AppPalette({
     required this.surface,
@@ -87,7 +93,6 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? waterMid,
     Color? waterBottom,
     Color? navGlass,
-    Color? navBorder,
   }) {
     return AppPalette(
       surface: surface ?? this.surface,
@@ -143,8 +148,7 @@ class AppTheme {
       useMaterial3: true,
       brightness: brightness,
       fontFamily: 'Roboto',
-      // Only seen on screens that have no underwater background
-      // (for example the scan result screen).
+      // Only seen on screens that have no underwater background.
       scaffoldBackgroundColor: isDark
           ? const Color(0xFF0F2547)
           : AppColors.background,

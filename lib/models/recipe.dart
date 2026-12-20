@@ -34,16 +34,6 @@ class Recipe {
     this.species = const [],
   });
 
-  /// Short time text for cards.
-  String get timeLabel {
-    if (totalMinutes != null) return '$totalMinutes min';
-    if (cookMinutes != null) return '$cookMinutes min cook';
-    return 'Time not listed';
-  }
-
-  String get servingsLabel =>
-      servings != null ? '$servings servings' : 'Servings not listed';
-
   bool suits(String? fishSpecies) {
     if (species.isEmpty || fishSpecies == null) return true;
     final s = fishSpecies.toLowerCase();

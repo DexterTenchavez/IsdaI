@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/recipe.dart';
 import '../../services/language/app_language.dart';
-import '../../services/storage/recipe_store.dart';
+import '../../services/storage/local_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/underwater_background.dart';
 import '../safety/food_safety_screen.dart';

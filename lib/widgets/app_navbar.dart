@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import 'liquid_glass.dart';
+import 'glass.dart';
 
 /// Bottom bar: Home | Recipes | [big Scan button] | Live | Settings
 ///
@@ -202,7 +202,7 @@ class _ScanButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFFFF8A65), AppColors.accent, Color(0xFFE64A19)],
+            colors: [Color(0xFF4DD0E1), Color(0xFF00ACC1), Color(0xFF00838F)],
           ),
           border: Border.all(
             color: Colors.white.withValues(alpha: 0.9),
@@ -210,7 +210,7 @@ class _ScanButton extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: AppColors.accent.withValues(alpha: 0.5),
+              color: const Color(0xFF00ACC1).withValues(alpha: 0.5),
               blurRadius: 12,
               offset: const Offset(0, 5),
             ),
@@ -224,7 +224,7 @@ class _ScanButton extends StatelessWidget {
             onTap: onTap,
             child: const Center(
               child: Icon(
-                Icons.document_scanner_rounded,
+                Icons.center_focus_strong_rounded,
                 color: Colors.white,
                 size: 30,
               ),

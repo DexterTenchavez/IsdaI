@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../services/language/app_language.dart';
-import '../../services/settings/text_size_controller.dart';
-import '../../services/settings/theme_controller.dart';
+import '../../services/settings/settings_controller.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/day_night_toggle.dart';
 import '../../widgets/underwater_background.dart';
