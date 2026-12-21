@@ -3,9 +3,10 @@ import '../../data/fish_species_data.dart';
 import '../../services/language/app_language.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/underwater_background.dart';
+import 'fish_detail_screen.dart';
 
 /// Fish Info & Guide (SRS FR-32): how to take a clear photo, plus the six
-/// supported species.
+/// supported species. Tap a species to open its Fish Details.
 class FishInfoScreen extends StatelessWidget {
   const FishInfoScreen({super.key});
 
@@ -73,6 +74,12 @@ class FishInfoScreen extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 12),
                   child: _card(
                     context,
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => FishDetailScreen(species: s),
+                      ),
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -99,18 +106,42 @@ class FishInfoScreen extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
+                              if (s.scientificName != null)
+                                Text(
+                                  s.scientificName!,
+                                  style: TextStyle(
+                                    color: pal.muted,
+                                    fontSize: 12,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
                               const SizedBox(height: 6),
                               Text(
                                 tagalog ? s.descTl : s.descEn,
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
                                   color: pal.muted,
                                   fontSize: 13,
                                   height: 1.4,
                                 ),
                               ),
+                              const SizedBox(height: 6),
+                              Text(
+                                context.pick(
+                                  'Tap for details',
+                                  'Pindutin para sa detalye',
+                                ),
+                                style: TextStyle(
+                                  color: pal.link,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
                             ],
                           ),
                         ),
+                        Icon(Icons.chevron_right_rounded, color: pal.muted),
                       ],
                     ),
                   ),
@@ -145,8 +176,12 @@ class FishInfoScreen extends StatelessWidget {
     );
   }
 
-  Widget _card(BuildContext context, {required Widget child}) {
-    return Container(
+  Widget _card(
+    BuildContext context, {
+    required Widget child,
+    VoidCallback? onTap,
+  }) {
+    final card = Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -161,6 +196,12 @@ class FishInfoScreen extends StatelessWidget {
         ],
       ),
       child: child,
+    );
+    if (onTap == null) return card;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: card,
     );
   }
 
