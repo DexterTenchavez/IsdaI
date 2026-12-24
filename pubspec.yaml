@@ -52,6 +52,7 @@ flutter:
     - assets/models/yolo_fish_detector.tflite
     - assets/models/isdaai_15classes.onnx
     - assets/models/labels.txt
+    - assets/recipe_images/
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   flutter_native_splash: ^2.4.7

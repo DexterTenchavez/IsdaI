@@ -5,6 +5,7 @@ import '../../services/storage/local_store.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/underwater_background.dart';
 import '../safety/food_safety_screen.dart';
+import '../../data/recipe_data.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   final Recipe recipe;
@@ -72,6 +73,17 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
             children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: Image.asset(
+                  recipeImage(r),
+                  height: 220,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                ),
+              ),
+              const SizedBox(height: 16),
               _card(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

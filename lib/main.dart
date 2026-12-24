@@ -61,7 +61,7 @@ class IsdaAIApp extends StatelessWidget {
             final media = MediaQuery.of(context);
             final factor =
                 (media.textScaler.scale(1) * TextSizeController.instance.scale)
-                    .clamp(0.8, 1.6)
+                    .clamp(0.6, 1.6)
                     .toDouble();
             return MediaQuery(
               data: media.copyWith(textScaler: TextScaler.linear(factor)),

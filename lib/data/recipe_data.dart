@@ -1001,3 +1001,45 @@ const List<Recipe> allRecipes = [
     ],
   ),
 ];
+
+// Photo of each recipe (files in assets/recipe_images/)
+const Map<String, String> _photos = {
+  'andohaw-ginataang-mackerel': 'Ginataang Mackerel.png',
+  'andohaw-spicy-mackerel-with-chili-sauce':
+      'Spicy Mackerel with Chili Sauce.png',
+  'andohaw-filipino-style-mackerel-in-olive-oil':
+      'Filipino-Style Mackerel in Olive Oil.png',
+  'andohaw-sisig-mackerel': 'Sisig Mackerel.png',
+  'andohaw-fish-steak-mackerel-filipino-style':
+      'Fish Steak Mackerel - Filipino Style.png',
+  'bangus-ginataang-bangus': 'Ginataang Bangus.png',
+  'bangus-bangus-sisig': 'Bangus Sisig.png',
+  'bangus-sinigang-na-bangus': 'Sinigang na Bangus.png',
+  'bangus-fried-bangus-fried-milkfish': 'Fried Bangus (Fried Milkfish).png',
+  'bangus-inihaw-na-bangus-grilled-milkfish':
+      'Inihaw na Bangus (Grilled Milkfish).png',
+  'carabalyas-paksiw-na-carabalyas': 'Paksiw na Carabalyas.png',
+  'carabalyas-sarciadong-carabalyas': 'Sarciadong Carabalyas.png',
+  'carabalyas-pritong-carabalyas-with-garlic-butter':
+      'Pritong Carabalyas with Garlic Butter.png',
+  'carabalyas-sinabawong-carabalyas': 'Sinabawong Carabalyas.png',
+  'carabalyas-ginataang-carabalyas': 'Ginataang Carabalyas.png',
+  'timbungan-paksiw-na-timbungan': 'Paksiw na Timbungan.jfif',
+  'timbungan-ginataang-timbungan': 'Ginataang Timbungan.png',
+  'timbungan-sinigang-na-timbungan': 'Sinigang na Timbungan.png',
+  'timbungan-escabeche-na-timbungan': 'Escabeche na Timbungan.png',
+  'timbungan-pritong-timbungan-with-sawsawan': 'Pritong Timbungan.png',
+  'silay-paksiw-na-silay': 'Paksiw na Silay.png',
+  'silay-breakfast-daing-na-silay-with-sinangag':
+      'Breakfast Daing na Silay with Sinangag.png',
+  'silay-escabeche-na-silay': 'Escabeche na Silay.png',
+  'silay-dinengdeng-with-fried-silay': 'Dinengdeng with Silay.png',
+  'silay-sweet-and-sour-silay': 'Sweet and Sour Silay.png',
+  'tilapia-sweet-and-sour-tilapia': 'Sweet & Sour Tilapia.jfif',
+  'tilapia-inihaw-na-tilapia': 'Inihaw na Tilapia.jfif',
+  'tilapia-fried-tilapia': 'Fried Tilapia.jfif',
+  'tilapia-air-fryer-tilapia': 'Air Fryer Tilapia.jfif',
+  'tilapia-ginataang-tilapia': 'Ginataang Tilapia.jfif',
+};
+
+String recipeImage(Recipe r) => 'assets/recipe_images/${_photos[r.id]}';

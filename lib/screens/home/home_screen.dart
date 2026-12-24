@@ -10,6 +10,7 @@ import '../../widgets/underwater_background.dart';
 import '../history/history_screen.dart';
 import '../info/fish_info_screen.dart';
 import '../recipes/recipe_recommendation_screen.dart';
+import '../info/fish_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   /// Switches tabs in MainNavigationWrapper:
@@ -45,6 +46,9 @@ class _HomeScreenState extends State<HomeScreen>
     _Tip(Icons.visibility_rounded, 'guide1_title', 'guide1_desc'),
     _Tip(Icons.bolt_rounded, 'guide2_title', 'guide2_desc'),
     _Tip(Icons.wifi_off_rounded, 'guide3_title', 'guide3_desc'),
+    _Tip(Icons.set_meal_rounded, 'guide4_title', 'guide4_desc'),
+    _Tip(Icons.videocam_rounded, 'guide5_title', 'guide5_desc'),
+    _Tip(Icons.restaurant_menu_rounded, 'guide6_title', 'guide6_desc'),
   ];
 
   @override
@@ -369,7 +373,7 @@ class _HomeScreenState extends State<HomeScreen>
     );
 
     return GestureDetector(
-      onTap: () => _open(const FishInfoScreen()),
+      onTap: () => _open(FishDetailScreen(species: s)),
       child: SizedBox(
         width: 74,
         child: Column(

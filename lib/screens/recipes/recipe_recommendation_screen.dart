@@ -262,7 +262,7 @@ class _RecipeRecommendationScreenState
   }
 }
 
-/// One recipe in the list: icon box, name, time and tags.
+/// One recipe in the list: photo, name, time and tags.
 class _RecipeTile extends StatelessWidget {
   final Recipe recipe;
   final bool saved;
@@ -291,21 +291,24 @@ class _RecipeTile extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             child: Row(
               children: [
-                Container(
-                  width: 76,
-                  height: 76,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFFFF8A65), AppColors.accent],
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(16),
+                  child: Image.asset(
+                    recipeImage(recipe),
+                    width: 76,
+                    height: 76,
+                    fit: BoxFit.cover,
+                    cacheWidth: 300, // small copy, the photos are large
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 76,
+                      height: 76,
+                      color: AppColors.accent,
+                      child: const Icon(
+                        Icons.set_meal_rounded,
+                        color: Colors.white,
+                        size: 36,
+                      ),
                     ),
-                  ),
-                  child: const Icon(
-                    Icons.set_meal_rounded,
-                    color: Colors.white,
-                    size: 36,
                   ),
                 ),
                 const SizedBox(width: 14),
